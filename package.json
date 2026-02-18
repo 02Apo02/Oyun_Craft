@@ -1,0 +1,50 @@
+{
+  "name": "game-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:push": "prisma db push",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "next": "14.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "next-auth": "^4.24.5",
+    "@prisma/client": "^5.7.0",
+    "pusher": "^5.2.0",
+    "pusher-js": "^8.3.0",
+    "@upstash/redis": "^1.25.1",
+    "@supabase/supabase-js": "^2.39.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "crypto-js": "^4.2.0",
+    "uuid": "^9.0.1",
+    "zod": "^3.22.4",
+    "tailwindcss": "^3.4.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "clsx": "^2.0.0",
+    "framer-motion": "^10.16.16",
+    "recharts": "^2.10.3",
+    "date-fns": "^3.0.6",
+    "bad-words": "^3.0.4",
+    "lodash": "^4.17.21"
+  },
+  "devDependencies": {
+    "prisma": "^5.7.0",
+    "@types/node": "^20.10.5",
+    "@types/react": "^18.2.45",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/uuid": "^9.0.7",
+    "@types/lodash": "^4.14.202",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "14.1.0",
+    "typescript": "^5.3.3"
+  }
+}

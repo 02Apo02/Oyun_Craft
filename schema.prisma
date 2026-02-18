@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  username      String    @unique
+  email         String?   @unique
+  password      String?
+  avatar        String?
+  level         Int       @default(1)
+  xp            Int       @default(0)
+  vipLevel      Int       @default(0)
+  isBanned      Boolean   @default(false)
+  banReason     String?
+  banUntil      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLogin     DateTime?
+  ipAddress     String?
+  deviceFingerprint String?
+
+  // Relations
+  wallet        Wallet?
+  gameHistory   GameHistory[]
+  transactions  Transaction[]
+  chatMessages  ChatMessage[]
+  referrals     Referral[] @relation("Referrer")
+  referredBy    Referral?  @relation("Referred")
+
+  @@index([username])
+  @@index([isBanned])
+}
+
+model Wallet {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  balance         Decimal  @default(0) @db.Decimal(18, 8)
+  totalDeposited  Decimal  @default(0) @db.Decimal(18, 8)
+  totalWithdrawn  Decimal  @default(0) @db.Decimal(18, 8)
+  totalWagered    Decimal  @default(0) @db.Decimal(18, 8)
+  totalWon        Decimal  @default(0) @db.Decimal(18, 8)
+
+  // TRC20 USDT Address
+  trc20Address    String?
+
+  // Withdrawal settings
+  dailyWithdrawn  Decimal  @default(0) @db.Decimal(18, 8)
+  lastWithdrawal  DateTime?
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model GameHistory {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  gameType    GameType
+  betAmount   Decimal  @db.Decimal(18, 8)
+  winAmount   Decimal  @db.Decimal(18, 8)
+  multiplier  Decimal? @db.Decimal(10, 4)
+  result      String   // JSON string of game result
+  provablyFair ProvablyFair?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([gameType])
+  @@index([createdAt])
+}
+
+model ProvablyFair {
+  id          String   @id @default(uuid())
+  gameId      String   @unique
+  game        GameHistory @relation(fields: [gameId], references: [id])
+  serverSeed  String
+  clientSeed  String
+  nonce       Int
+  hash        String
+  revealed    Boolean  @default(false)
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  type        TransactionType
+  amount      Decimal  @db.Decimal(18, 8)
+  status      TransactionStatus @default(PENDING)
+  txHash      String?  // Blockchain tx hash
+  fromAddress String?
+  toAddress   String?
+  fee         Decimal? @db.Decimal(18, 8)
+  notes       String?
+  processedBy String?  // Admin ID
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([type])
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  room      String   // 'global', 'game_aviator', etc.
+  message   String
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([room])
+  @@index([createdAt])
+}
+
+model Referral {
+  id          String   @id @default(uuid())
+  referrerId  String
+  referrer    User     @relation("Referrer", fields: [referrerId], references: [id])
+  referredId  String   @unique
+  referred    User     @relation("Referred", fields: [referredId], references: [id])
+  bonusPaid   Decimal  @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model AdminAction {
+  id          String   @id @default(uuid())
+  adminId     String
+  action      String
+  targetUserId String?
+  details     String?
+  createdAt   DateTime @default(now())
+}
+
+model BannedWord {
+  id      String @id @default(uuid())
+  word    String @unique
+  level   Int    @default(1) // 1: filter, 2: block, 3: instant ban
+}
+
+enum GameType {
+  AVIATOR
+  SLOT
+  MINES
+  OKEY
+  BACKGAMMON
+  DICE
+  PLINKO
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAW
+  GAME_WIN
+  GAME_LOSS
+  BONUS
+  REFERRAL
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+  MANUAL_REVIEW
+}
